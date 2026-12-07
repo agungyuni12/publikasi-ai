@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/url"
 	"os"
 	"os/exec"
@@ -564,12 +565,19 @@ func (r *PreviewRenderer) renderIDML(ctx context.Context, tempDir, scriptPath, p
 	if err := os.WriteFile(patchedPath, patched, 0o600); err != nil {
 		return "", nil, err
 	}
+	if debugDir := strings.TrimSpace(os.Getenv("PREVIEW_DEBUG_DIR")); debugDir != "" {
+		if err := os.MkdirAll(debugDir, 0o755); err == nil {
+			_ = os.WriteFile(filepath.Join(debugDir, fmt.Sprintf("template-%d-%d.idml", index, len(patched))), patched, 0o644)
+		}
+	}
 
 	pdfPath := filepath.Join(tempDir, fmt.Sprintf("template-%d.pdf", index))
 	fontDirs := strings.TrimSpace(os.Getenv("PREVIEW_FONTS_DIR"))
 	stdout, stderr, err := runCaptureSplit(ctx, python, scriptPath, patchedPath, pdfPath, fontDirs)
 	if err != nil {
-		return "", nil, fmt.Errorf("render IDML: %v %s", err, trimCommandOutput(append(stdout, stderr...)))
+		details := trimCommandOutput(append(stdout, stderr...))
+		log.Printf("render IDML %s gagal: %v\n%s", filepath.Base(patchedPath), err, details)
+		return "", nil, fmt.Errorf("render IDML: %v %s", err, details)
 	}
 
 	warnings := make([]string, 0)

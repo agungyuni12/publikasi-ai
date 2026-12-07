@@ -172,6 +172,7 @@ func (h *TableHandler) UpdateCell(w http.ResponseWriter, r *http.Request) {
 		badRequest(w, "column_key wajib diisi.", "column_key")
 		return
 	}
+	req.Value = service.SanitizeXMLText(req.Value)
 
 	content, err := models.Decode(table.ContentJSON)
 	if err != nil {

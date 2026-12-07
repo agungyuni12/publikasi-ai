@@ -149,7 +149,7 @@ func parseSheetContent(raw [][]string) (models.TableContent, error) {
 	headers := make([]string, len(raw[headerIdx]))
 	used := map[string]int{}
 	for i, h := range raw[headerIdx] {
-		h = strings.TrimSpace(h)
+		h = sanitizeXMLText(strings.TrimSpace(h))
 		if h == "" {
 			h = fmt.Sprintf("Kolom %d", i+1)
 		}
@@ -186,7 +186,7 @@ func parseSheetContent(raw [][]string) (models.TableContent, error) {
 		cells := make([]string, len(headers))
 		for i := range headers {
 			if i < len(row) {
-				cells[i] = strings.TrimSpace(row[i])
+				cells[i] = sanitizeXMLText(strings.TrimSpace(row[i]))
 			}
 		}
 		rows = append(rows, cells)

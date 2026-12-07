@@ -294,8 +294,31 @@ func normalizeOpenTag(tag string) string {
 
 func escapeXMLText(value string) string {
 	var buf bytes.Buffer
-	_ = xml.EscapeText(&buf, []byte(value))
+	_ = xml.EscapeText(&buf, []byte(sanitizeXMLText(value)))
 	return buf.String()
+}
+
+// sanitizeXMLText replaces characters that are illegal in XML 1.0. Excel cells
+// and pasted text can contain control characters (for example 0x0B) that make
+// coreidml reject the whole story as malformed XML.
+// SanitizeXMLText removes characters that cannot be represented in XML 1.0.
+func SanitizeXMLText(value string) string { return sanitizeXMLText(value) }
+
+func sanitizeXMLText(value string) string {
+	var builder strings.Builder
+	builder.Grow(len(value))
+	for _, r := range value {
+		valid := r == '\t' || r == '\n' || r == '\r' ||
+			(r >= 0x20 && r <= 0xD7FF) ||
+			(r >= 0xE000 && r <= 0xFFFD) ||
+			(r >= 0x10000 && r <= 0x10FFFF)
+		if valid {
+			builder.WriteRune(r)
+		} else {
+			builder.WriteRune(' ')
+		}
+	}
+	return builder.String()
 }
 
 func blockKey(storyID string, index int) string {

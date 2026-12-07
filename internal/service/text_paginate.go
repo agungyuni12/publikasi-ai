@@ -11,6 +11,7 @@ import (
 // paragraphs so the template does not treat every wrapped line as a new
 // numbered paragraph.
 func NormalizeBlockText(text string) string {
+	text = sanitizeXMLText(text)
 	text = strings.ReplaceAll(text, "\\n", "\n")
 	text = strings.ReplaceAll(text, "\u2028", "\n")
 	text = strings.ReplaceAll(text, "\r\n", "\n")

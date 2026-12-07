@@ -307,6 +307,7 @@ func (h *StudioHandler) SaveBlock(w http.ResponseWriter, r *http.Request) {
 		badRequest(w, "Payload edit blok tidak valid.", err.Error())
 		return
 	}
+	req.Text = service.SanitizeXMLText(req.Text)
 	if utf8.RuneCountInString(req.Text) > 20000 {
 		badRequest(w, "Teks blok maksimal 20.000 karakter.", "text")
 		return
