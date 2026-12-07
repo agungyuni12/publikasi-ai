@@ -207,6 +207,15 @@ func (h *StudioHandler) Get(w http.ResponseWriter, r *http.Request) {
 			"pages": result.Layout.Pages,
 			"lines": result.Layout.Lines,
 		}
+		for _, item := range imageResponses {
+			if item["preview_url"] != "" {
+				continue
+			}
+			page, ok := item["page"].(int)
+			if ok && page >= 0 && page < len(result.Layout.Pages) {
+				item["preview_url"] = result.Layout.Pages[page].ImageURL
+			}
+		}
 	} else {
 		preview = map[string]interface{}{
 			"warnings": []string{err.Error()},
