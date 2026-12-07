@@ -1,0 +1,10 @@
+.git
+.gitignore
+node_modules
+dist
+storage
+.runtime
+*.log
+*.tsbuildinfo
+.env
+deploy/fonts/AdobeFnt25.lst

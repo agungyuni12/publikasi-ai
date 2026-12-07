@@ -1,0 +1,63 @@
+name: publikasi-ai
+
+services:
+  db:
+    image: mysql:8
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD wajib diisi}
+      MYSQL_DATABASE: ${DB_NAME:-publikasi_ai}
+      TZ: Asia/Makassar
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  app:
+    build:
+      context: .
+    image: publikasi-ai:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8085}:8080"
+    environment:
+      APP_ADDR: ":8080"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD wajib diisi}
+      DB_NAME: ${DB_NAME:-publikasi_ai}
+      STORAGE_DIR: /data/storage
+      FRONTEND_DIST: /app/dist
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://publikasi.bpsdompu.com}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      CORS_ALLOWED_ORIGINS: ${PUBLIC_BASE_URL:-https://publikasi.bpsdompu.com}
+      SESSION_LIFETIME: ${SESSION_LIFETIME:-24h}
+      INDD_CONVERTER: /app/bin/indd
+      INDD_PREVIEW_BIN: /app/bin/indd-preview
+      PREVIEW_PYTHON: /opt/venv/bin/python
+      PREVIEW_FONTS_DIR: /usr/share/fonts/truetype/custom
+      PREVIEW_LINKS_DIR: /app/links
+      TZ: Asia/Makassar
+    volumes:
+      - app_storage:/data/storage
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  db_data:
+  app_storage:
