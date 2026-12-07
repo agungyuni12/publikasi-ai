@@ -14,8 +14,8 @@ import (
 )
 
 const (
-	maxMultipartBytes = 100 << 20
-	maxTemplateBytes  = 50 << 20
+	maxMultipartBytes = 250 << 20
+	maxTemplateBytes  = 200 << 20
 )
 
 var allowedTemplateExt = map[string]bool{".docx": true, ".indd": true, ".idml": true, ".zip": true}
@@ -37,7 +37,7 @@ func (h *TemplateHandler) Upload(w http.ResponseWriter, r *http.Request) {
 
 	r.Body = http.MaxBytesReader(w, r.Body, maxMultipartBytes)
 	if err := r.ParseMultipartForm(16 << 20); err != nil {
-		badRequest(w, "Gagal membaca multipart form. Pastikan ukuran file tidak melebihi 50 MB.")
+		badRequest(w, "Gagal membaca multipart form. Pastikan ukuran file tidak melebihi 200 MB.")
 		return
 	}
 
@@ -54,7 +54,7 @@ func (h *TemplateHandler) Upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if header.Size > maxTemplateBytes {
-		badRequest(w, "Ukuran file template maksimal 50 MB.", "file")
+		badRequest(w, "Ukuran file template maksimal 200 MB.", "file")
 		return
 	}
 
@@ -62,7 +62,7 @@ func (h *TemplateHandler) Upload(w http.ResponseWriter, r *http.Request) {
 	rel, size, savedExt, err := h.Storage.SaveMultipart(subdir, header, maxTemplateBytes)
 	if err != nil {
 		if errors.Is(err, service.ErrTooLarge) {
-			badRequest(w, "Ukuran file template maksimal 50 MB.", "file")
+			badRequest(w, "Ukuran file template maksimal 200 MB.", "file")
 			return
 		}
 		internalError(w)

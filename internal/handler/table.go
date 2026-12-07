@@ -41,7 +41,7 @@ func (h *TableHandler) Import(w http.ResponseWriter, r *http.Request) {
 
 	r.Body = http.MaxBytesReader(w, r.Body, maxMultipartBytes)
 	if err := r.ParseMultipartForm(16 << 20); err != nil {
-		badRequest(w, "Gagal membaca multipart form. Pastikan ukuran file tidak melebihi 50 MB.")
+		badRequest(w, "Gagal membaca multipart form. Pastikan ukuran file tidak melebihi 200 MB.")
 		return
 	}
 
@@ -57,7 +57,7 @@ func (h *TableHandler) Import(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if header.Size > maxTemplateBytes {
-		badRequest(w, "Ukuran file maksimal 50 MB.", "file")
+		badRequest(w, "Ukuran file maksimal 200 MB.", "file")
 		return
 	}
 
@@ -775,7 +775,7 @@ func (h *TableHandler) loadTable(w http.ResponseWriter, r *http.Request, project
 func parseXLSXUpload(w http.ResponseWriter, r *http.Request) (multipart.File, *multipart.FileHeader, bool) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxMultipartBytes)
 	if err := r.ParseMultipartForm(16 << 20); err != nil {
-		badRequest(w, "Gagal membaca multipart form. Pastikan ukuran file tidak melebihi 50 MB.")
+		badRequest(w, "Gagal membaca multipart form. Pastikan ukuran file tidak melebihi 200 MB.")
 		return nil, nil, false
 	}
 	file, header, err := r.FormFile("file")
@@ -790,7 +790,7 @@ func parseXLSXUpload(w http.ResponseWriter, r *http.Request) (multipart.File, *m
 	}
 	if header.Size > maxTemplateBytes {
 		file.Close()
-		badRequest(w, "Ukuran file maksimal 50 MB.", "file")
+		badRequest(w, "Ukuran file maksimal 200 MB.", "file")
 		return nil, nil, false
 	}
 	return file, header, true

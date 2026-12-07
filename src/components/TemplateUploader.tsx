@@ -4,7 +4,7 @@ import { api } from '../lib/api'
 import { errorMessage, formatBytes } from '../lib/format'
 import type { Project, Template } from '../types'
 
-const MAX_FILE_BYTES = 50 * 1024 * 1024
+const MAX_FILE_BYTES = 200 * 1024 * 1024
 const ACCEPTED_EXTENSIONS = ['.docx', '.idml', '.indd', '.zip']
 
 type TemplateUploaderProps = {
@@ -56,7 +56,7 @@ export default function TemplateUploader({ project, onChanged, onNext }: Templat
       if (!ACCEPTED_EXTENSIONS.includes(extension)) {
         rejected.push(`${file.name}: format tidak didukung`)
       } else if (file.size > MAX_FILE_BYTES) {
-        rejected.push(`${file.name}: melebihi 50 MB`)
+        rejected.push(`${file.name}: melebihi 200 MB`)
       } else {
         accepted.push(file)
       }
@@ -150,11 +150,11 @@ export default function TemplateUploader({ project, onChanged, onNext }: Templat
     <section className="page-content template-page">
       <div className="template-heading" data-animate><div><div className="eyebrow">RUANG KERJA <span>·</span> {project.title}</div><h1 className="page-title">Satu cerita, banyak <em>kanvas.</em></h1><p className="page-description">Satukan template Word, InDesign, dan paket desain dalam urutan yang Anda inginkan.</p></div><div className="template-step"><span className="step-complete"><Check size={11} /></span><span>1</span><i /><span>2</span><i /><span>3</span><small>Template</small></div></div>
 
-      <div className="template-summary-strip" data-animate><div className="template-summary-icon"><Layers2 size={17} /></div><div><strong>{templates.length} template dalam komposisi</strong><small>Tabel di dalam DOCX, IDML, INDD, dan ZIP dibaca otomatis ke Data tabel.</small></div><div className="summary-divider" /><span className="summary-limit"><ShieldCheck size={13} /> Maks. 50 MB per file</span><button className="btn-primary" onClick={() => fileInputRef.current?.click()} disabled={uploading}>{uploading ? <><LoaderCircle size={14} className="spin" /> Mengunggah…</> : <><Plus size={14} /> Tambah template</>}</button></div>
+      <div className="template-summary-strip" data-animate><div className="template-summary-icon"><Layers2 size={17} /></div><div><strong>{templates.length} template dalam komposisi</strong><small>Tabel di dalam DOCX, IDML, INDD, dan ZIP dibaca otomatis ke Data tabel.</small></div><div className="summary-divider" /><span className="summary-limit"><ShieldCheck size={13} /> Maks. 200 MB per file</span><button className="btn-primary" onClick={() => fileInputRef.current?.click()} disabled={uploading}>{uploading ? <><LoaderCircle size={14} className="spin" /> Mengunggah…</> : <><Plus size={14} /> Tambah template</>}</button></div>
 
       <div className={`template-dropzone ${isDragging ? 'dragging' : ''}`} onDragEnter={(event) => { event.preventDefault(); setIsDragging(true) }} onDragOver={(event) => event.preventDefault()} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setIsDragging(false) }} onDrop={handleDrop} data-animate>
         <input ref={fileInputRef} className="visually-hidden" type="file" accept=".docx,.idml,.indd,.zip" multiple onChange={handleInputChange} />
-        <span className="dropzone-icon"><UploadCloud size={21} /></span><div><strong>{uploading ? 'Mengunggah ke server…' : 'Lepaskan template di sini'}</strong><span>atau <button onClick={() => fileInputRef.current?.click()} disabled={uploading}>pilih dari perangkat</button></span></div><small>DOCX, IDML, INDD, ZIP <i /> hingga 50 MB per file</small>
+        <span className="dropzone-icon"><UploadCloud size={21} /></span><div><strong>{uploading ? 'Mengunggah ke server…' : 'Lepaskan template di sini'}</strong><span>atau <button onClick={() => fileInputRef.current?.click()} disabled={uploading}>pilih dari perangkat</button></span></div><small>DOCX, IDML, INDD, ZIP <i /> hingga 200 MB per file</small>
       </div>
 
       {notice && <div className={`template-notice ${noticeKind === 'warning' ? 'warning' : ''}`} role="status">{noticeKind === 'warning' ? <X size={14} /> : <Check size={14} />}{notice}<button onClick={() => setNotice('')} aria-label="Tutup pemberitahuan"><X size={13} /></button></div>}
