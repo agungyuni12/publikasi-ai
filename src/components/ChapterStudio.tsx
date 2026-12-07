@@ -8,6 +8,11 @@ import type { ExtraPage, Project, StudioBab, StudioBlock, StudioChapter, StudioI
 
 const BLOCK_PAGE_SIZE = 8
 
+function isPreviewImage(url: string): boolean {
+  const path = url.split('?')[0].toLowerCase()
+  return ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg'].some((extension) => path.endsWith(extension))
+}
+
 type ChapterStudioProps = {
   project: Project
   onOpenTables?: () => void
@@ -687,7 +692,10 @@ export default function ChapterStudio({ project, onOpenTables }: ChapterStudioPr
           <div className="chapter-images-head"><div><span className="eyebrow">GAMBAR & GRAFIK</span><strong>{images.length} slot</strong></div></div>
           {images.length ? images.map((image) => (
             <button key={image.image_key} className={`chapter-image-item ${image.overridden ? 'edited' : ''}`} onClick={() => openImage(image)}>
-              <span className="stat-icon stat-sage"><ImagePlus size={14} /></span>
+              {(() => {
+                const thumb = image.overridden && image.source_url && isPreviewImage(image.source_url) ? image.source_url : image.preview_url
+                return thumb ? <img className="chapter-image-thumb" src={thumb} alt="" loading="lazy" /> : <span className="stat-icon stat-sage"><ImagePlus size={14} /></span>
+              })()}
               <span><strong>{image.name || image.image_key}</strong><small>{image.overridden ? 'Sudah diganti' : (image.kind === 'PDF' ? 'Grafik/PDF template' : 'Gambar template')}</small></span>
               <span className="chapter-image-action">Ganti</span>
             </button>
@@ -729,6 +737,15 @@ export default function ChapterStudio({ project, onOpenTables }: ChapterStudioPr
         <section className="modal-card image-replace-modal" role="dialog" aria-modal="true" aria-labelledby="image-replace-title">
           <div className="modal-header"><div><span className="eyebrow">GANTI GAMBAR/GRAFIK</span><h2 className="modal-title" id="image-replace-title">{imageSlot.name || 'Gambar bab'}</h2><p className="modal-copy">Ambil gambar dari perangkat, buat dengan AI, atau pasang grafik yang baru dibuat.</p></div><button className="modal-close" onClick={() => setImageSlot(null)} disabled={imageBusy} aria-label="Tutup"><X size={16} /></button></div>
           <div className="modal-body image-replace-body">
+            <div className="image-replace-preview">
+              <div className="image-replace-preview-head"><span className="field-label">Gambar di template</span><span className={`image-replace-badge ${imageSlot.overridden ? 'edited' : ''}`}>{imageSlot.overridden ? 'Sudah diganti' : 'Belum diganti'}</span></div>
+              {imageSlot.preview_url
+                ? <div className="image-replace-preview-frame"><img src={imageSlot.preview_url} alt={imageSlot.name || 'Gambar template'} /></div>
+                : <div className="image-replace-preview-empty"><ImagePlus size={18} /><span>{imageSlot.name || imageSlot.image_key}</span><small>Pratinjau belum tersedia</small></div>}
+              {imageSlot.overridden && imageSlot.source_url && isPreviewImage(imageSlot.source_url) && <div className="image-replace-current"><span className="field-label">Gambar sekarang</span><img src={imageSlot.source_url} alt="Gambar sekarang" /></div>}
+              {imageSlot.overridden && (!imageSlot.source_url || !isPreviewImage(imageSlot.source_url)) && <small className="image-replace-preview-meta">Hasil PDF/grafik terbaru terlihat di kanvas di bawah.</small>}
+              <small className="image-replace-preview-meta">{imageSlot.name}{imageSlot.page != null && imageSlot.page >= 0 ? ` · halaman ${imageSlot.page + 1}` : ''}</small>
+            </div>
             {(imageSlot.kind ?? '').toUpperCase() === 'PDF' && imageSlot.overridden && imageSlot.source_url && imageSlot.page !== undefined && imageSlot.page >= 0 && <button className="btn-primary image-onpage-button" onClick={() => { const target = imageSlot.page ?? 0; setPlacementSlot(imageSlot); setImageSlot(null); window.setTimeout(() => document.getElementById(`chapter-page-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60) }} disabled={imageBusy}><ImagePlus size={13} /> Atur langsung di halaman</button>}
             <div className="image-replace-section"><span className="field-label">Dari perangkat</span><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" onChange={(event) => setImageFile(event.target.files?.[0] ?? null)} /><button className="btn-secondary" onClick={() => void uploadImage()} disabled={!imageFile || imageBusy}>{imageBusy ? <LoaderCircle size={13} className="spin" /> : <ImagePlus size={13} />} Unggah dan pasang</button></div>
             <div className="image-replace-section"><span className="field-label">Generate AI</span><textarea className="textarea-field" value={imagePrompt} onChange={(event) => setImagePrompt(event.target.value)} /><div className="image-replace-row"><select className="select-field" value={imageKind} onChange={(event) => setImageKind(event.target.value as 'cover' | 'divider')}><option value="cover">Cover</option><option value="divider">Pembatas bab</option></select><button className="btn-primary" onClick={() => void generateImage()} disabled={imageBusy || !imagePrompt.trim()}>{imageBusy ? <LoaderCircle size={13} className="spin" /> : <Sparkles size={13} />} Generate dan pasang</button></div></div>

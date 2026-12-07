@@ -114,6 +114,7 @@ export type StudioImageSlot = {
   source?: string
   has_source?: boolean
   source_url?: string
+  preview_url?: string
   width?: number
   height?: number
   scale?: number

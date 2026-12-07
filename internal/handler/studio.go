@@ -172,13 +172,14 @@ func (h *StudioHandler) Get(w http.ResponseWriter, r *http.Request) {
 	imageResponses := make([]map[string]interface{}, 0, len(slots))
 	for _, slot := range slots {
 		item := map[string]interface{}{
-			"image_key":  slot.Key,
-			"name":       slot.Name,
-			"kind":       slot.Kind,
-			"page":       slot.Page,
-			"width":      slot.Width,
-			"height":     slot.Height,
-			"overridden": false,
+			"image_key":   slot.Key,
+			"name":        slot.Name,
+			"kind":        slot.Kind,
+			"page":        slot.Page,
+			"width":       slot.Width,
+			"height":      slot.Height,
+			"overridden":  false,
+			"preview_url": slot.PreviewURL,
 		}
 		if override, ok := imageByKey[slot.Key]; ok {
 			item["overridden"] = true

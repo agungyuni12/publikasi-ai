@@ -14,12 +14,13 @@ import (
 )
 
 type ImageSlot struct {
-	Key    string  `json:"image_key"`
-	Name   string  `json:"name"`
-	Kind   string  `json:"kind"`
-	Width  float64 `json:"width,omitempty"`
-	Height float64 `json:"height,omitempty"`
-	Page   int     `json:"page"`
+	Key        string  `json:"image_key"`
+	Name       string  `json:"name"`
+	Kind       string  `json:"kind"`
+	Width      float64 `json:"width,omitempty"`
+	Height     float64 `json:"height,omitempty"`
+	Page       int     `json:"page"`
+	PreviewURL string  `json:"preview_url,omitempty"`
 }
 
 // ExtractImageSlots lists linked images inside a template's spreads.

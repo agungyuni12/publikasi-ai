@@ -1100,7 +1100,23 @@ func (r *PreviewRenderer) TemplateImageSlots(ctx context.Context, tpl models.Tem
 		if err != nil {
 			return nil, err
 		}
-		return ExtractDOCXImageSlots(data)
+		slots, err := ExtractDOCXImageSlots(data)
+		if err != nil {
+			return nil, err
+		}
+		relations, _ := docxImageRelations(data)
+		for index := range slots {
+			target := relations[strings.TrimPrefix(slots[index].Key, "docx:")]
+			if target == "" {
+				continue
+			}
+			media, readErr := readZipEntry(data, normalizeDOCXMedia(target))
+			if readErr != nil {
+				continue
+			}
+			slots[index].PreviewURL = r.cacheSlotPreviewBytes(tpl.ID, slots[index].Key, media, filepath.Ext(target))
+		}
+		return slots, nil
 	case ".indd", ".idml":
 	default:
 		return []ImageSlot{}, nil
@@ -1110,11 +1126,31 @@ func (r *PreviewRenderer) TemplateImageSlots(ctx context.Context, tpl models.Tem
 		return nil, err
 	}
 	defer os.RemoveAll(tempDir)
-	idml, _, err := r.loadTemplateIDML(ctx, tpl, tempDir, 0, resolveINDDConverter())
+	idml, previews, err := r.loadTemplateIDML(ctx, tpl, tempDir, 0, resolveINDDConverter())
 	if err != nil {
 		return nil, err
 	}
-	return ExtractImageSlots(idml)
+	slots, err := ExtractImageSlots(idml)
+	if err != nil {
+		return nil, err
+	}
+	for index := range slots {
+		source := ""
+		for _, directory := range r.LinksDirs {
+			candidate := filepath.Join(directory, slots[index].Name)
+			if info, statErr := os.Stat(candidate); statErr == nil && !info.IsDir() {
+				source = candidate
+				break
+			}
+		}
+		if source == "" && previews != nil {
+			source = previews[slots[index].Key]
+		}
+		if source != "" {
+			slots[index].PreviewURL = r.cacheSlotPreview(tpl.ID, slots[index].Key, source)
+		}
+	}
+	return slots, nil
 }
 
 // CoverPNG renders the first page of the front-cover template as a cached PNG.

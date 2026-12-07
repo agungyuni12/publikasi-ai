@@ -1502,3 +1502,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .table-footer-downloads { width: 100%; justify-content: flex-end; margin-top: 6px; }
   .table-card-footer { flex-wrap: wrap; padding: 8px 16px; }
 }
+
+/* ---------- Pratinjau gambar di modal ganti gambar ---------- */
+.image-replace-preview { display: grid; gap: 7px; padding: 11px; border: 1px solid #eee3d8; border-radius: 10px; background: #fffdf9; }
+.image-replace-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.image-replace-preview-head .field-label { margin: 0; }
+.image-replace-badge { padding: 3px 7px; border-radius: 99px; background: #f3eadf; color: #9c7c63; font-size: 7px; font-weight: 700; white-space: nowrap; }
+.image-replace-badge.edited { background: #edf4eb; color: #5b825f; }
+.image-replace-preview-frame { display: grid; height: 190px; place-items: center; overflow: hidden; border: 1px solid #efe5da; border-radius: 9px; background: #f7f2ec; }
+.image-replace-preview-frame img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.image-replace-preview-empty { display: flex; min-height: 120px; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px dashed #e2d4c6; border-radius: 9px; background: #fbf7f2; color: #a18d7c; text-align: center; font-size: 8px; }
+.image-replace-preview-empty small { color: #b6a494; font-size: 7px; }
+.image-replace-preview-meta { overflow: hidden; color: #a18d7c; text-overflow: ellipsis; white-space: nowrap; font-size: 7px; }
+.chapter-image-thumb { width: 27px; height: 27px; flex: 0 0 27px; border: 1px solid #e8ddd1; border-radius: 8px; object-fit: cover; background: #f7f2ec; }
+@media (max-width: 520px) { .image-replace-preview-frame { height: 150px; } }
+.image-replace-current { display: flex; align-items: center; gap: 8px; padding: 6px; border: 1px solid #e3eddd; border-radius: 8px; background: #f4f8f1; }
+.image-replace-current .field-label { margin: 0; color: #6f8a5f; }
+.image-replace-current img { width: 52px; height: 52px; border: 1px solid #dfe9db; border-radius: 6px; object-fit: cover; }
