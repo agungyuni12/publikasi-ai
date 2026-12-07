@@ -70,9 +70,9 @@ func decodeJSON(r *http.Request, dst interface{}) error {
 	return nil
 }
 
-// requireOwnedProject loads a project and enforces ownership. It writes the
-// appropriate error response and returns ok=false when access is denied.
-func requireOwnedProject(w http.ResponseWriter, r *http.Request, repo *repository.ProjectRepository, projectID, userID string) (models.Project, bool) {
+// requireOwnedProject loads a project. Projects are shared across all
+// authenticated accounts, so any valid session may open any project.
+func requireOwnedProject(w http.ResponseWriter, r *http.Request, repo *repository.ProjectRepository, projectID, _ string) (models.Project, bool) {
 	project, err := repo.Get(r.Context(), projectID)
 	if errors.Is(err, repository.ErrNotFound) {
 		notFound(w)
@@ -80,10 +80,6 @@ func requireOwnedProject(w http.ResponseWriter, r *http.Request, repo *repositor
 	}
 	if err != nil {
 		internalError(w)
-		return project, false
-	}
-	if project.UserID != userID {
-		forbidden(w)
 		return project, false
 	}
 	return project, true

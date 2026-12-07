@@ -48,16 +48,14 @@ func (r *ProjectRepository) Get(ctx context.Context, id string) (models.Project,
 	return p, nil
 }
 
-func (r *ProjectRepository) ListByUser(ctx context.Context, userID string) ([]models.Project, error) {
+func (r *ProjectRepository) ListAll(ctx context.Context) ([]models.Project, error) {
 	rows, err := r.DB.QueryContext(ctx,
 		`SELECT p.id, p.user_id, p.title, COALESCE(p.description, ''), p.category, p.created_at, p.updated_at,
 			(SELECT COUNT(*) FROM templates t WHERE t.project_id = p.id),
 			(SELECT COUNT(*) FROM `+"`tables`"+` tb WHERE tb.project_id = p.id),
 			(SELECT COUNT(*) FROM ai_assets a WHERE a.project_id = p.id)
 		FROM projects p
-		WHERE p.user_id = ?
 		ORDER BY p.created_at DESC`,
-		userID,
 	)
 	if err != nil {
 		return nil, err

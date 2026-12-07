@@ -81,7 +81,7 @@ func (h *ProjectHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 // List implements GET /api/projects.
 func (h *ProjectHandler) List(w http.ResponseWriter, r *http.Request) {
-	projects, err := h.Projects.ListByUser(r.Context(), userIDFrom(r))
+	projects, err := h.Projects.ListAll(r.Context())
 	if err != nil {
 		internalError(w)
 		return
