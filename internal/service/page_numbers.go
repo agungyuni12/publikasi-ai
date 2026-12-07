@@ -74,7 +74,7 @@ func extractPageNumberMarks(ctx context.Context, pdfPath string, pageW, pageH fl
 	if pdftotext == "" {
 		return marks
 	}
-	output, err := runCapture(ctx, pdftotext, "-bbox-layout", pdfPath, "-")
+	output, _, err := runCaptureSplit(ctx, pdftotext, "-bbox-layout", pdfPath, "-")
 	if err != nil {
 		return marks
 	}
@@ -453,7 +453,7 @@ func pdfPageCount(ctx context.Context, pdfPath string) int {
 	if pdfinfo == "" {
 		return 0
 	}
-	output, err := runCapture(ctx, pdfinfo, pdfPath)
+	output, _, err := runCaptureSplit(ctx, pdfinfo, pdfPath)
 	if err != nil {
 		return 0
 	}

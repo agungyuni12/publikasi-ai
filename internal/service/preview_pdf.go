@@ -219,7 +219,7 @@ func (r *PreviewRenderer) Render(ctx context.Context, projectID string, template
 
 	pages := 0
 	if pdfinfo != "" {
-		if output, err := runCapture(renderCtx, pdfinfo, mergedPath); err == nil {
+		if output, _, err := runCaptureSplit(renderCtx, pdfinfo, mergedPath); err == nil {
 			if match := pdfPagesRe.FindSubmatch(output); len(match) == 2 {
 				pages, _ = strconv.Atoi(string(match[1]))
 			}
@@ -358,7 +358,7 @@ func (r *PreviewRenderer) RenderChapter(ctx context.Context, projectID string, t
 
 	pages := 0
 	if pdfinfo != "" {
-		if output, err := runCapture(renderCtx, pdfinfo, pdf); err == nil {
+		if output, _, err := runCaptureSplit(renderCtx, pdfinfo, pdf); err == nil {
 			if match := pdfPagesRe.FindSubmatch(output); len(match) == 2 {
 				pages, _ = strconv.Atoi(string(match[1]))
 			}

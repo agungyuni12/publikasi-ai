@@ -149,12 +149,12 @@ func (r *PreviewRenderer) buildLayout(ctx context.Context, tpl models.Template, 
 	}
 	sort.Slice(images, func(i, j int) bool { return pageNumber(images[i]) < pageNumber(images[j]) })
 
-	output, err := runCapture(ctx, pdftotext, "-bbox", pdfPath, "-")
+	stdout, stderr, err := runCaptureSplit(ctx, pdftotext, "-bbox", pdfPath, "-")
 	if err != nil {
-		return PreviewLayout{}, fmt.Errorf("baca teks PDF: %v %s", err, trimCommandOutput(output))
+		return PreviewLayout{}, fmt.Errorf("baca teks PDF: %v %s", err, trimCommandOutput(append(stdout, stderr...)))
 	}
 	var doc bboxDoc
-	if err := xml.Unmarshal(output, &doc); err != nil {
+	if err := xml.Unmarshal([]byte(sanitizeXMLText(string(stdout))), &doc); err != nil {
 		return PreviewLayout{}, fmt.Errorf("parse teks PDF: %w", err)
 	}
 

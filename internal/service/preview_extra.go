@@ -56,7 +56,7 @@ func (r *PreviewRenderer) composeChapterPDF(ctx context.Context, tpl models.Temp
 
 	pageW, pageH := 419.5276, 595.2756
 	if pdfinfo := resolveBinary("PDFINFO_BIN", "pdfinfo", ""); pdfinfo != "" {
-		if output, err := runCapture(ctx, pdfinfo, pdfPath); err == nil {
+		if output, _, err := runCaptureSplit(ctx, pdfinfo, pdfPath); err == nil {
 			if match := pdfPageSizeRe.FindSubmatch(output); len(match) == 3 {
 				if w, err := strconv.ParseFloat(string(match[1]), 64); err == nil && w > 0 {
 					pageW = w
