@@ -406,7 +406,18 @@ func (r *PreviewRenderer) renderTemplate(
 		if err := os.WriteFile(editedPath, edited, 0o600); err != nil {
 			return "", nil, err
 		}
-		return r.renderIDML(ctx, tempDir, scriptPath, python, editedPath, index, previews)
+		pdf, warnings, err := r.renderIDML(ctx, tempDir, scriptPath, python, editedPath, index, previews)
+		if err == nil {
+			return pdf, warnings, nil
+		}
+		originalPath := filepath.Join(tempDir, fmt.Sprintf("template-%d-original.idml", index))
+		if writeErr := os.WriteFile(originalPath, idml, 0o600); writeErr == nil {
+			if fallbackPDF, fallbackWarnings, fallbackErr := r.renderIDML(ctx, tempDir, scriptPath, python, originalPath, index, previews); fallbackErr == nil {
+				log.Printf("render IDML cadangan berhasil untuk template %s; data edit dilewati", tpl.ID)
+				return fallbackPDF, append(fallbackWarnings, "data edit gagal dirender; pratinjau memakai template asli"), nil
+			}
+		}
+		return "", nil, err
 	case ".docx":
 		if soffice == "" {
 			return "", nil, fmt.Errorf("LibreOffice (soffice) tidak tersedia")
@@ -575,9 +586,17 @@ func (r *PreviewRenderer) renderIDML(ctx context.Context, tempDir, scriptPath, p
 	fontDirs := strings.TrimSpace(os.Getenv("PREVIEW_FONTS_DIR"))
 	stdout, stderr, err := runCaptureSplit(ctx, python, scriptPath, patchedPath, pdfPath, fontDirs)
 	if err != nil {
-		details := trimCommandOutput(append(stdout, stderr...))
-		log.Printf("render IDML %s gagal: %v\n%s", filepath.Base(patchedPath), err, details)
-		return "", nil, fmt.Errorf("render IDML: %v %s", err, details)
+		full := strings.TrimSpace(string(append(stdout, stderr...)))
+		log.Printf("render IDML %s gagal: %v\n%s", filepath.Base(patchedPath), err, full)
+		failedDir := filepath.Join(r.Storage.Root, "previews", "failed")
+		if mkErr := os.MkdirAll(failedDir, 0o755); mkErr == nil {
+			base := fmt.Sprintf("%s-%s", strings.TrimSuffix(filepath.Base(patchedPath), ".idml"), time.Now().Format("20060102-150405"))
+			if copyFile(patchedPath, filepath.Join(failedDir, base+".idml")) == nil {
+				_ = os.WriteFile(filepath.Join(failedDir, base+".log"), []byte(full), 0o644)
+				log.Printf("artefak render gagal disimpan: /files/previews/failed/%s.idml dan .log", base)
+			}
+		}
+		return "", nil, fmt.Errorf("render IDML: %v %s", err, trimCommandOutput(append(stdout, stderr...)))
 	}
 
 	warnings := make([]string, 0)
@@ -673,7 +692,10 @@ func rewriteIDMLLinks(data []byte, linksDirs []string, previews map[string]strin
 					delete(missing, name)
 				}
 			}
-			content = []byte(text)
+			// Remove characters that are illegal in XML 1.0 (for example 0x0B
+			// from pasted Excel cells). coreidml otherwise rejects the whole
+			// story instead of skipping the bad character.
+			content = []byte(sanitizeXMLText(text))
 		}
 
 		writer, err := zw.Create(entry.Name)
