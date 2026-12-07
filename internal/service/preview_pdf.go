@@ -426,6 +426,65 @@ func (r *PreviewRenderer) renderTemplate(
 		if err != nil {
 			return "", nil, err
 		}
+		overrideMap := make(map[string]string)
+		for _, item := range overrides {
+			if item.TemplateID == tpl.ID && item.BlockKey != "" {
+				overrideMap[item.BlockKey] = item.EditedText
+			}
+		}
+		if len(overrideMap) > 0 {
+			if patched, patchErr := ApplyDOCXOverrides(data, overrideMap); patchErr == nil {
+				data = patched
+			} else {
+				log.Printf("patch teks DOCX %s gagal: %v", tpl.ID, patchErr)
+			}
+		}
+		imageMap := make(map[string]string)
+		for _, item := range images {
+			if item.TemplateID != tpl.ID || item.ImageKey == "" || item.FilePath == "" {
+				continue
+			}
+			if abs, err := r.Storage.Abs(item.FilePath); err == nil {
+				imageMap[item.ImageKey] = abs
+			}
+		}
+		if len(imageMap) > 0 {
+			if patched, patchErr := ApplyDOCXImages(data, imageMap); patchErr == nil {
+				data = patched
+			} else {
+				log.Printf("patch gambar DOCX %s gagal: %v", tpl.ID, patchErr)
+			}
+		}
+		sourceTables := make([]models.Table, 0)
+		for _, table := range tables {
+			if table.SourceTemplateID == tpl.ID {
+				sourceTables = append(sourceTables, table)
+			}
+		}
+		if len(sourceTables) > 0 {
+			base := strings.TrimSuffix(filepath.Base(tpl.FileName), filepath.Ext(tpl.FileName))
+			if rows, rowsErr := parseDOCXTableRows(data); rowsErr == nil {
+				extracted := buildExtractedTables(base, rows)
+				contents := make([]models.TableContent, len(extracted))
+				for i, item := range extracted {
+					contents[i] = item.Content
+					for _, table := range sourceTables {
+						if table.SourceLabel != item.Name {
+							continue
+						}
+						if content, decodeErr := models.Decode(table.ContentJSON); decodeErr == nil {
+							contents[i] = content
+						}
+						break
+					}
+				}
+				if patched, patchErr := ApplyDOCXTables(data, contents); patchErr == nil {
+					data = patched
+				} else {
+					log.Printf("patch tabel DOCX %s gagal: %v", tpl.ID, patchErr)
+				}
+			}
+		}
 		input := filepath.Join(tempDir, fmt.Sprintf("template-%d.docx", index))
 		if err := os.WriteFile(input, data, 0o600); err != nil {
 			return "", nil, err
@@ -1007,7 +1066,15 @@ func uniqueStrings(values []string) []string {
 // TemplateBlocks extracts editable paragraphs from one template.
 func (r *PreviewRenderer) TemplateBlocks(ctx context.Context, tpl models.Template) ([]IDMLBlock, error) {
 	ext := strings.ToLower(filepath.Ext(tpl.FileName))
-	if ext != ".indd" && ext != ".idml" {
+	switch ext {
+	case ".docx":
+		data, err := r.Storage.Read(tpl.FilePath)
+		if err != nil {
+			return nil, err
+		}
+		return ExtractDOCXBlocks(data)
+	case ".indd", ".idml":
+	default:
 		return []IDMLBlock{}, nil
 	}
 
@@ -1027,7 +1094,15 @@ func (r *PreviewRenderer) TemplateBlocks(ctx context.Context, tpl models.Templat
 // TemplateImageSlots lists linked image slots in one template.
 func (r *PreviewRenderer) TemplateImageSlots(ctx context.Context, tpl models.Template) ([]ImageSlot, error) {
 	ext := strings.ToLower(filepath.Ext(tpl.FileName))
-	if ext != ".indd" && ext != ".idml" {
+	switch ext {
+	case ".docx":
+		data, err := r.Storage.Read(tpl.FilePath)
+		if err != nil {
+			return nil, err
+		}
+		return ExtractDOCXImageSlots(data)
+	case ".indd", ".idml":
+	default:
 		return []ImageSlot{}, nil
 	}
 	tempDir, err := os.MkdirTemp("", "publikasi-images-*")
