@@ -33,7 +33,7 @@ const (
 	previewRenderWorkers = 4
 	previewRenderTimeout = 5 * time.Minute
 	previewMaxEntryBytes = 128 << 20
-	previewRenderVersion = 5
+	previewRenderVersion = 6
 )
 
 var linkURIRe = regexp.MustCompile(`LinkResourceURI="([^"]+)"`)
