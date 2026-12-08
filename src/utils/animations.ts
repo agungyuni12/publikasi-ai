@@ -7,6 +7,7 @@ type EntranceOptions = {
   duration?: number
   stagger?: number
   delay?: number
+  trigger?: string | number
 }
 
 const motionIsReduced = () =>
@@ -14,7 +15,7 @@ const motionIsReduced = () =>
 
 export function useGsapEntrance<T extends HTMLElement>(
   containerRef: RefObject<T | null>,
-  { selector = '[data-animate]', y = 16, duration = 0.55, stagger = 0.07, delay = 0.04 }: EntranceOptions = {},
+  { selector = '[data-animate], [data-animate-stagger] > *', y = 22, duration = 0.72, stagger = 0.11, delay = 0.04, trigger }: EntranceOptions = {},
 ) {
   useLayoutEffect(() => {
     const container = containerRef.current
@@ -29,18 +30,18 @@ export function useGsapEntrance<T extends HTMLElement>(
     const context = gsap.context(() => {
       gsap.fromTo(
         targets,
-        { autoAlpha: 0, y },
-        { autoAlpha: 1, y: 0, duration, stagger, delay, ease: 'power2.out', clearProps: 'transform,opacity,visibility' },
+        { autoAlpha: 0, y, scale: 0.985, filter: 'blur(8px)' },
+        { autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)', duration, stagger, delay, ease: 'power3.out', clearProps: 'transform,opacity,visibility,filter' },
       )
     }, container)
 
     return () => context.revert()
-  }, [containerRef, delay, duration, selector, stagger, y])
+  }, [containerRef, delay, duration, selector, stagger, trigger, y])
 }
 
 export function animateModalIn(element: HTMLElement | null) {
   if (!element || motionIsReduced()) return
-  gsap.fromTo(element, { autoAlpha: 0, y: 18, scale: 0.98 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.28, ease: 'power2.out' })
+  gsap.fromTo(element, { autoAlpha: 0, y: 22, scale: 0.975, filter: 'blur(6px)' }, { autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.42, ease: 'power3.out', clearProps: 'filter,transform,opacity,visibility' })
 }
 
 export function animateHover(element: HTMLElement, entering: boolean) {

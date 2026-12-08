@@ -38,7 +38,7 @@ type WorkspaceProps = {
 function Workspace({ user, projects, activeProject, projectError, onLogout, onRefreshProjects, onCreateProject, onDeleteProject }: WorkspaceProps) {
   const [activeView, setActiveView] = useState<View>('dashboard')
   const pageRef = useRef<HTMLElement>(null)
-  useGsapEntrance(pageRef)
+  useGsapEntrance(pageRef, { trigger: activeView })
 
   const pageLabel = navigation.find((item) => item.id === activeView)?.label ?? 'Ruang kerja'
   const avatar = initials(user.name)

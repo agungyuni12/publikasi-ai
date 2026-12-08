@@ -92,7 +92,7 @@ export default function DashboardPage({ projects, onCreateProject, onOpenProject
       </div>
 
       {filteredProjects.length ? (
-        <div className="project-grid" data-animate>
+        <div className="project-grid" data-animate-stagger>
           {filteredProjects.map((project, index) => (
             <article className="project-card" key={project.id}>
               <button className="project-cover-button" onClick={() => onOpenProject(project)} aria-label={`Buka ${project.title}`}>

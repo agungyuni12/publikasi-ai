@@ -1524,3 +1524,135 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .project-card-actions { display: flex; align-items: center; gap: 2px; }
 .project-card-actions .project-delete-button { color: #b19f8f; }
 .project-card-actions .project-delete-button:hover { background: #f9eae4; color: #bd654d; }
+
+/* ---------- Tipografi lebih nyaman dibaca ---------- */
+:root { --font-ui: 13px; --font-copy: 15px; --font-meta: 11px; }
+.app-shell .brand-name { font-size: 16px; }
+.app-shell :is(.brand-subtitle, .nav-label, .sidebar-project-label) { font-size: 10px; }
+.app-shell .nav-link { font-size: var(--font-ui); }
+.app-shell :is(.profile-name, .sidebar-project button) { font-size: 12px; }
+.app-shell :is(.profile-role, .sidebar-project small, .help-link) { font-size: 11px; }
+.app-shell .breadcrumb { font-size: 12px; }
+.app-shell .page-description { font-size: var(--font-copy); line-height: 1.7; }
+.app-shell .section-title { font-size: 16px; }
+.app-shell :is(.section-caption, .field-label, .pill) { font-size: 12px; }
+.app-shell :is(.btn-primary, .btn-secondary, .btn-quiet, .template-sort-button, .table-heading-actions button, .preview-heading-actions button, .workspace-card-actions button, .workspace-hero-actions button) { font-size: 12px; }
+.app-shell :is(.input-field, .select-field, .textarea-field) { font-size: 14px; }
+.app-shell .empty-state { font-size: 14px; }
+.app-shell .modal-title { font-size: 25px; }
+.app-shell .modal-copy { font-size: 13px; }
+.app-shell :is(.eyebrow, .modal-header .eyebrow) { font-size: 10px; }
+
+.auth-screen .auth-kicker { font-size: 11px; }
+.auth-screen .auth-art-copy p { font-size: 14px; }
+.auth-screen .auth-people { font-size: 12px; }
+.auth-screen .auth-version { font-size: 10px; }
+.auth-screen .auth-form-wrap h2 { font-size: 33px; }
+.auth-screen .auth-subtitle { font-size: 13px; }
+.auth-screen .auth-welcome, .auth-screen .field-label { font-size: 12px; }
+.auth-screen .auth-input-wrap .input-field { font-size: 14px; }
+.auth-screen :is(.auth-mode-switch button, .remember-label, .text-link, .auth-submit) { font-size: 12px; }
+.auth-screen .auth-notice { font-size: 12px; }
+.auth-screen .auth-terms { font-size: 10px; }
+.auth-screen .auth-help { font-size: 11px; }
+.auth-screen .auth-art-footer { font-size: 10px; }
+
+.app-shell :is(.welcome-copy > p, .workspace-hero-copy > p, .dashboard-tip p) { font-size: 13px; }
+.app-shell .welcome-copy .btn-primary { font-size: 12px; }
+.app-shell :is(.stat-label, .stat-trend, .stat-note, .progress-caption, .project-card-meta, .project-card-sub, .activity-item small, .activity-item strong, .dashboard-tip .btn-quiet) { font-size: var(--font-meta); }
+.app-shell .dashboard-tip .eyebrow { font-size: 10px; }
+.app-shell .project-title-button { font-size: 16px; }
+.app-shell .search-box input, .app-shell .category-select select { font-size: 12px; }
+.app-shell :is(.activity-item strong, .workspace-quick-list strong, .workspace-recent-copy strong) { font-size: 12px; }
+.app-shell :is(.workspace-quick-list small, .workspace-recent-copy small, .workspace-active-card > p, .workspace-card-title p, .workspace-table-preview-head span, .workspace-table-more, .workspace-table-picker-grid small) { font-size: 10px; }
+.app-shell :is(.workspace-active-card .eyebrow, .workspace-active-meta, .workspace-active-card .btn-quiet, .workspace-active-card .btn-primary, .workspace-card-actions .btn-secondary, .workspace-card-actions .btn-quiet, .workspace-table-preview-head strong) { font-size: 11px; }
+.app-shell .workspace-table-scroll :is(th, td) { font-size: 10px; }
+.app-shell .workspace-table-picker-grid strong { font-size: 11px; }
+.app-shell .projects-count { font-size: 11px; }
+
+.app-shell :is(.template-step, .template-step small, .template-summary-strip strong, .summary-limit, .template-dropzone > div, .template-file-info strong, .template-ready, .template-notice, .template-footer > div, .template-footnote, .template-sort-button) { font-size: 11px; }
+.app-shell :is(.template-summary-strip small, .template-dropzone > small, .template-file-info > span) { font-size: 10px; }
+
+.app-shell :is(.table-heading-actions button, .table-overview-copy strong, .table-overview > span, .table-card-actions button, .sheet-tabs > button, .table-card-footer > span, .add-row-button, .download-csv-button, .table-notice, .table-quality-note strong, .table-quality-note p, .table-quality-note button) { font-size: 11px; }
+.app-shell .table-overview-copy small { font-size: 10px; }
+.app-shell .table-title-group p { font-size: 10px; }
+.app-shell .table-search input { font-size: 11px; }
+.app-shell .data-grid :is(th, .row-number-cell) { font-size: 11px; }
+.app-shell .data-grid td input { font-size: 12px; }
+.app-shell :is(.excel-file-picker strong, .excel-file-picker small, .import-demo-explainer p, .import-sheet-preview strong, .import-sheet-preview small) { font-size: 11px; }
+
+.app-shell :is(.ai-model-chip strong, .ai-model-chip small, .ai-mode-tabs button, .ai-card-heading p, .ai-segmented button, .ratio-options button, .ai-prompt-input, .ai-select-wrap select, .ai-two-fields select, .chart-type-options button, .ai-generate-button, .ai-notice, .chart-export-button) { font-size: 11px; }
+.app-shell .ai-card-heading h2 { font-size: 17px; }
+.app-shell :is(.ai-preset-label, .ai-preset-list button, .ai-local-note, .ai-field-hint, .summary-guidance span, .summary-empty p, .chart-source-note, .chart-result-header p) { font-size: 10px; }
+.app-shell .summary-output { font-size: 14px; }
+.app-shell :is(.ai-generating-overlay strong, .ai-preview-meta > span, .ai-preview-meta button, .ai-gallery-heading span, .ai-gallery-item .gallery-name, .summary-result-footer > span, .summary-result-footer button) { font-size: 10px; }
+
+.app-shell :is(.preview-heading-actions button, .preview-sidebar-header .eyebrow, .thumb-label small, .thumb-label strong, .preview-sidebar-note, .preview-document-name, .preview-document-name small, .zoom-control span, .preview-canvas-label, .page-step-button, .preview-bottom-note, .preview-bottom-note button, .preview-notice, .preview-pdf-warnings, .preview-pdf-warnings strong, .preview-pdf-badge) { font-size: 10px; }
+.app-shell .preview-sidebar-header strong { font-size: 15px; }
+.app-shell .preview-document-name strong { font-size: 11px; }
+.app-shell .page-pagination-center > span:first-child { font-size: 9px; }
+.app-shell .export-modal-header .eyebrow, .app-shell .export-section-label, .app-shell .export-section-label > span:last-child { font-size: 10px; }
+.app-shell :is(.export-format-copy strong, .export-format-copy small, .export-quality-options strong, .export-quality-options small, .export-check-options label, .export-check-options small, .export-file-summary > div:nth-child(2) strong, .export-file-summary > div:nth-child(2) small, .export-summary-size span, .export-summary-size strong, .export-demo-note p, .export-modal-footer button) { font-size: 10px; }
+
+.app-shell :is(.table-picker-head .eyebrow, .table-picker-copy strong, .table-picker-copy small, .table-picker-footer span, .chapter-panel-head .eyebrow, .chapter-panel-head strong, .chapter-bab-number, .chapter-bab-copy strong, .chapter-bab-copy small, .chapter-preview-head .eyebrow, .chapter-preview-actions button, .chapter-preview-foot, .chapter-preview-foot button, .chapter-warnings, .chapter-search input, .chapter-block-number, .chapter-block-copy strong, .chapter-block-copy small, .chapter-block-empty, .chapter-block-pager span, .chapter-edit-meta, .chapter-edited-badge, .chapter-edit-textarea, .chapter-edit-actions button, .chapter-original, .chapter-tables-head .eyebrow, .chapter-tables-head strong, .chapter-tables-head .btn-quiet, .chapter-table-item strong, .chapter-table-item small, .chapter-table-empty, .chapter-table-more, .chapter-notice) { font-size: 10px; }
+.app-shell :is(.table-picker-head strong, .chapter-preview-head strong) { font-size: 16px; }
+.app-shell :is(.table-bab-select .eyebrow, .table-bab-select-wrap select, .chapter-preview-hint, .chapter-page-number, .chapter-chart-head .eyebrow, .chapter-chart-head strong, .chapter-chart-field > span, .chapter-chart-columns label > span, .chapter-chart-field select, .chapter-chart-columns select, .chapter-chart-types button, .chapter-chart .btn-primary, .chapter-images-head .eyebrow, .chapter-images-head strong, .chapter-image-item strong, .chapter-image-item small, .chapter-image-action, .image-replace-section input[type=file], .image-replace-row .btn-primary, .image-replace-section .btn-secondary, .image-slider, .image-slider b, .image-slider-note, .image-canvas-tools, .image-canvas-tools b, .image-canvas-hint, .onpage-toolbar, .onpage-toolbar b, .image-onpage-button, .chapter-extras-head .eyebrow, .chapter-extras-head strong, .chapter-extra-item strong, .chapter-extra-item small, .chapter-extra-item button, .chapter-page-manager-head .eyebrow, .chapter-page-manager-head strong, .page-manager-number, .page-manager-actions button, .page-manager-note, .table-select-all, .import-target-note, .import-checkbox) { font-size: 10px; }
+.app-shell :is(.chapter-extras-head .btn-secondary, .page-manager-actions button, .chapter-page-manager-head strong) { font-size: 10px; }
+
+@media (max-width: 640px) {
+  .app-shell .nav-link { font-size: 11px; }
+  .app-shell .page-description { font-size: 14px; }
+  .app-shell .workspace-hero-copy > p { font-size: 12px; }
+  .app-shell .workspace-table-scroll :is(th, td) { font-size: 10px; }
+  .app-shell .data-grid td input { font-size: 12px; }
+}
+
+/* ---------- Gerak sinematik yang lembut ---------- */
+.workspace-hero { position: relative; isolation: isolate; overflow: hidden; }
+.workspace-hero::before { position: absolute; z-index: -1; top: -190px; right: 12%; width: 410px; height: 410px; border-radius: 50%; background: radial-gradient(circle, #fff8dfb8 0%, #efbd8d4a 42%, transparent 72%); content: ''; filter: blur(8px); animation: ambient-drift 16s ease-in-out infinite; pointer-events: none; }
+.workspace-hero::after { position: absolute; z-index: 0; top: -35%; left: -38%; width: 25%; height: 170%; background: linear-gradient(90deg, transparent, #fff9ee50, transparent); content: ''; transform: rotate(18deg); animation: hero-light-sweep 13s ease-in-out infinite; pointer-events: none; }
+.workspace-hero > * { position: relative; z-index: 1; }
+.workspace-active-card { transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s ease, border-color .3s ease; }
+.workspace-active-card:hover { transform: translateY(-3px); border-color: #e8c7aa; box-shadow: 0 18px 38px #59392216; }
+.project-cover-image { transform: scale(1.015); transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.project-card:hover .project-cover-image { transform: scale(1.07); }
+.auth-art-orbit { transform-origin: center; animation: orbit-turn 42s linear infinite; }
+.auth-orbit-two { animation-direction: reverse; animation-duration: 55s; }
+.auth-art-card { animation: art-float 7s ease-in-out infinite; }
+.book-sun { animation: warm-glow 5s ease-in-out infinite; }
+.ai-art-sun { animation: warm-glow 6s ease-in-out infinite; }
+.ai-preview-stage { background-size: 140% 140%, 100% 100%; animation: scene-breathe 18s ease-in-out infinite alternate; }
+.ai-artwork-real { transition: transform 1.1s cubic-bezier(.2,.7,.2,1); }
+.ai-preview-stage:hover .ai-artwork-real { transform: scale(1.035); }
+.stat-card, .workspace-quick-list button, .workspace-recent-item, .template-row, .table-picker-item, .chapter-bab-item, .chapter-block-item { transition: transform .3s cubic-bezier(.2,.8,.2,1), background-color .25s ease, border-color .25s ease, box-shadow .3s ease; }
+.workspace-quick-list button:hover, .workspace-recent-item:hover, .template-row:hover, .table-picker-item:hover, .chapter-bab-item:hover, .chapter-block-item:hover { transform: translateX(3px); }
+.stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 25px #59392210; }
+.btn-primary, .btn-secondary, .btn-quiet, .icon-button, .table-tool-button { transition-timing-function: cubic-bezier(.2,.8,.2,1); }
+
+@keyframes ambient-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(.94); opacity: .7; }
+  50% { transform: translate3d(-34px, 30px, 0) scale(1.08); opacity: 1; }
+}
+@keyframes hero-light-sweep {
+  0%, 18% { left: -38%; opacity: 0; }
+  30% { opacity: .8; }
+  62% { left: 120%; opacity: 0; }
+  100% { left: 120%; opacity: 0; }
+}
+@keyframes orbit-turn { to { transform: rotate(360deg); } }
+@keyframes art-float {
+  0%, 100% { transform: translateY(0) rotate(3deg); }
+  50% { transform: translateY(-9px) rotate(1deg); }
+}
+@keyframes warm-glow {
+  0%, 100% { box-shadow: 0 0 28px #f8e4ba55; transform: scale(1); }
+  50% { box-shadow: 0 0 42px #f8e4ba88; transform: scale(1.045); }
+}
+@keyframes scene-breathe {
+  from { background-position: 45% 45%, 0 0; }
+  to { background-position: 58% 55%, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

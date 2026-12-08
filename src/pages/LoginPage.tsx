@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, Eye, EyeOff, Feather, LoaderCircle, LockKeyhole, Mail, Sparkles } from 'lucide-react'
 import { api } from '../lib/api'
 import { errorMessage } from '../lib/format'
+import { useGsapEntrance } from '../utils/animations'
 import type { User } from '../types'
 
 type LoginPageProps = {
@@ -9,6 +10,9 @@ type LoginPageProps = {
 }
 
 export default function LoginPage({ onAuthenticated }: LoginPageProps) {
+  const screenRef = useRef<HTMLElement | null>(null)
+  useGsapEntrance(screenRef, { stagger: 0.12, y: 26, duration: 0.86 })
+
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [showPassword, setShowPassword] = useState(false)
   const [notice, setNotice] = useState('')
@@ -51,12 +55,12 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
   }
 
   return (
-    <main className="auth-screen">
+    <main className="auth-screen" ref={screenRef}>
       <section className="auth-art-panel" aria-label="Tentang Ruang Publikasi">
         <div className="auth-art-orbit auth-orbit-one" />
         <div className="auth-art-orbit auth-orbit-two" />
         <div className="auth-art-top"><a className="brand auth-brand" href="#home"><span className="brand-mark"><Feather size={19} /></span><span><span className="brand-name">ruang publikasi</span><span className="brand-subtitle">STUDIO • AI</span></span></a><span className="auth-version">WORKSPACE 01</span></div>
-        <div className="auth-art-copy">
+        <div className="auth-art-copy" data-animate>
           <div className="auth-kicker"><Sparkles size={13} /> DARI IDE MENJADI PUBLIKASI</div>
           <h1>Setiap data punya<br />cerita <em>untuk dibagi.</em></h1>
           <p>Ruang kerja yang mempertemukan data, desain, dan inspirasi — agar energi Anda tinggal untuk hal yang paling penting.</p>
@@ -72,7 +76,7 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
 
       <section className="auth-form-panel">
         <div className="auth-mobile-brand"><a className="brand" href="#home"><span className="brand-mark"><Feather size={19} /></span><span><span className="brand-name">ruang publikasi</span><span className="brand-subtitle">STUDIO • AI</span></span></a></div>
-        <div className="auth-form-wrap">
+        <div className="auth-form-wrap" data-animate>
           <div className="auth-welcome"><span className="auth-welcome-icon"><Feather size={17} /></span><span>Ruang kerja kreatif Anda sudah menanti</span></div>
           <h2>{mode === 'login' ? 'Selamat datang kembali' : 'Mulai cerita baru'}</h2>
           <p className="auth-subtitle">{mode === 'login' ? 'Masuk untuk melanjutkan karya yang sedang Anda susun.' : 'Buat ruang kerja dan mulai menyusun publikasi pertama Anda.'}</p>

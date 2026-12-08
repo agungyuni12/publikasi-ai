@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { AlertCircle, ArrowRight, BookOpen, ChevronLeft, ChevronRight, Eye, FileSpreadsheet, Layers2, LoaderCircle, Plus, RefreshCw, Search, Sparkles, WandSparkles, X } from 'lucide-react'
 import ProjectCover from '../components/ProjectCover'
 import { api } from '../lib/api'
 import { errorMessage, progressForProject, relativeTime } from '../lib/format'
-import { useGsapEntrance } from '../utils/animations'
 import type { Project, TableDetail, TableSummary, User } from '../types'
 
 export type WorkspaceView = 'projects' | 'templates' | 'tables' | 'ai' | 'preview'
@@ -22,9 +21,6 @@ type Notice = { kind: 'info' | 'warning'; message: string }
 const WORKSPACE_TABLE_PAGE_SIZE = 6
 
 export default function WorkspacePage({ user, projects, activeProject, onOpenProject, onNavigate, onRefreshProjects }: WorkspacePageProps) {
-  const pageRef = useRef<HTMLDivElement>(null)
-  useGsapEntrance(pageRef)
-
   const [tables, setTables] = useState<TableSummary[]>([])
   const [activeTableId, setActiveTableId] = useState<string | null>(null)
   const [detail, setDetail] = useState<TableDetail | null>(null)
@@ -140,7 +136,7 @@ export default function WorkspacePage({ user, projects, activeProject, onOpenPro
   const workspaceTableEnd = Math.min((safeWorkspaceTablePage + 1) * WORKSPACE_TABLE_PAGE_SIZE, filteredWorkspaceTables.length)
 
   return (
-    <div className="page-content workspace-page" ref={pageRef}>
+    <div className="page-content workspace-page">
       <section className="workspace-hero" data-animate>
         <div className="workspace-hero-copy">
           <div className="eyebrow"><Sparkles size={12} /> RUANG KERJA</div>
@@ -183,7 +179,7 @@ export default function WorkspacePage({ user, projects, activeProject, onOpenPro
         </div>
       </section>
 
-      <section className="dashboard-stats workspace-stats" data-animate>
+      <section className="dashboard-stats workspace-stats" data-animate-stagger>
         <div className="stat-card"><span className="stat-icon stat-orange"><BookOpen size={16} /></span><div><span className="stat-value">{projects.length.toString().padStart(2, '0')}</span><span className="stat-label">Total publikasi</span></div><span className="stat-note">Tersimpan di server</span></div>
         <div className="stat-card"><span className="stat-icon stat-sage"><Layers2 size={16} /></span><div><span className="stat-value">{totalTemplates.toString().padStart(2, '0')}</span><span className="stat-label">Template aktif</span></div><span className="stat-note">Siap digabung</span></div>
         <div className="stat-card"><span className="stat-icon stat-gold"><FileSpreadsheet size={16} /></span><div><span className="stat-value">{totalTables.toString().padStart(2, '0')}</span><span className="stat-label">Data tabel</span></div><span className="stat-note">Dari template & impor</span></div>

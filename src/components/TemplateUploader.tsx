@@ -161,7 +161,7 @@ export default function TemplateUploader({ project, onChanged, onNext }: Templat
 
       <div className="template-list-header" data-animate><div><h2 className="section-title">Urutan publikasi</h2><p className="section-caption">Template disatukan sesuai susunan dari atas ke bawah.</p></div><button className="btn-secondary template-sort-button" onClick={() => void persistOrder([...templates].reverse())} disabled={templates.length < 2}><RefreshCw size={12} /> Balik urutan</button></div>
 
-      <div className="template-list" data-animate>
+      <div className="template-list" data-animate-stagger>
         {loading && <div className="empty-state">Memuat template dari server…</div>}
         {!loading && templates.map((template, index) => {
           const extension = extensionOf(template)
