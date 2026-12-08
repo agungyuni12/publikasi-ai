@@ -71,7 +71,11 @@ func (r *TableRepository) ListByProject(ctx context.Context, projectID string) (
 		t.UpdatedAt = updated.UTC().Format(time.RFC3339)
 		list = append(list, t)
 	}
-	return list, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	SortTablesNaturally(list)
+	return list, nil
 }
 
 func (r *TableRepository) UpdateContent(ctx context.Context, id, contentJSON string) error {

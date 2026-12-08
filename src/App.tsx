@@ -32,9 +32,10 @@ type WorkspaceProps = {
   onLogout: () => void
   onRefreshProjects: (preferredId?: string) => void
   onCreateProject: (input: { title: string; description: string; category: string }) => Promise<Project>
+  onDeleteProject: (project: Project) => Promise<void>
 }
 
-function Workspace({ user, projects, activeProject, projectError, onLogout, onRefreshProjects, onCreateProject }: WorkspaceProps) {
+function Workspace({ user, projects, activeProject, projectError, onLogout, onRefreshProjects, onCreateProject, onDeleteProject }: WorkspaceProps) {
   const [activeView, setActiveView] = useState<View>('dashboard')
   const pageRef = useRef<HTMLElement>(null)
   useGsapEntrance(pageRef)
@@ -87,7 +88,7 @@ function Workspace({ user, projects, activeProject, projectError, onLogout, onRe
             activeView === 'dashboard'
               ? <WorkspacePage user={user} projects={projects} activeProject={activeProject} onOpenProject={openProject} onNavigate={setActiveView} onRefreshProjects={onRefreshProjects} />
               : activeView === 'projects'
-                ? <DashboardPage projects={projects} onCreateProject={onCreateProject} onOpenProject={openProject} />
+                ? <DashboardPage projects={projects} onCreateProject={onCreateProject} onOpenProject={openProject} onDeleteProject={onDeleteProject} />
                 : activeView === 'templates' && activeProject
                   ? <TemplateUploader project={activeProject} onChanged={() => onRefreshProjects(activeProject.id)} onNext={() => setActiveView('tables')} />
                   : activeView === 'tables' && activeProject
@@ -154,6 +155,15 @@ export default function App() {
     setActiveProjectId(null)
   }
 
+  async function handleDeleteProject(project: Project) {
+    await api.deleteProject(project.id)
+    const remaining = projects.filter((item) => item.id !== project.id)
+    setProjects(remaining)
+    if (activeProjectId === project.id) {
+      setActiveProjectId(remaining[0]?.id ?? null)
+    }
+  }
+
   async function handleCreateProject(input: { title: string; description: string; category: string }) {
     const project = await api.createProject(input)
     setProjects((current) => [project, ...current])
@@ -188,6 +198,7 @@ export default function App() {
       onLogout={() => void handleLogout()}
       onRefreshProjects={(preferredId) => void loadProjects(preferredId)}
       onCreateProject={handleCreateProject}
+      onDeleteProject={handleDeleteProject}
     />
   )
 }

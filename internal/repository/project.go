@@ -78,3 +78,31 @@ func (r *ProjectRepository) ListAll(ctx context.Context) ([]models.Project, erro
 	}
 	return projects, rows.Err()
 }
+
+// Delete removes a project and all of its child rows.
+func (r *ProjectRepository) Delete(ctx context.Context, id string) error {
+	tx, err := r.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	statements := []string{
+		"DELETE FROM content_overrides WHERE project_id = ?",
+		"DELETE FROM image_overrides WHERE project_id = ?",
+		"DELETE FROM extra_pages WHERE project_id = ?",
+		"DELETE FROM page_deletions WHERE project_id = ?",
+		"DELETE FROM page_duplicates WHERE project_id = ?",
+		"DELETE FROM exports WHERE project_id = ?",
+		"DELETE FROM ai_assets WHERE project_id = ?",
+		"DELETE FROM `tables` WHERE project_id = ?",
+		"DELETE FROM templates WHERE project_id = ?",
+		"DELETE FROM projects WHERE id = ?",
+	}
+	for _, statement := range statements {
+		if _, err := tx.ExecContext(ctx, statement, id); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}

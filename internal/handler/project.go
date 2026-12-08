@@ -2,6 +2,8 @@ package handler
 
 import (
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"unicode/utf8"
 
@@ -9,10 +11,15 @@ import (
 
 	"publikasi-ai/internal/models"
 	"publikasi-ai/internal/repository"
+	"publikasi-ai/internal/service"
 )
 
 type ProjectHandler struct {
-	Projects *repository.ProjectRepository
+	Projects  *repository.ProjectRepository
+	Templates *repository.TemplateRepository
+	Assets    *repository.AssetRepository
+	Images    *repository.ImageRepository
+	Storage   *service.Storage
 }
 
 type projectRequest struct {
@@ -99,4 +106,44 @@ func (h *ProjectHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, project)
+}
+
+// Delete implements DELETE /api/projects/{id}.
+func (h *ProjectHandler) Delete(w http.ResponseWriter, r *http.Request) {
+	project, ok := requireOwnedProject(w, r, h.Projects, r.PathValue("id"), userIDFrom(r))
+	if !ok {
+		return
+	}
+	templates, _ := h.Templates.ListByProject(r.Context(), project.ID)
+	imageOverrides, _ := h.Images.ListByProject(r.Context(), project.ID)
+	assets, _ := h.Assets.ListByProject(r.Context(), project.ID)
+
+	if err := h.Projects.Delete(r.Context(), project.ID); err != nil {
+		internalError(w)
+		return
+	}
+
+	for _, tpl := range templates {
+		_ = h.Storage.Delete(tpl.FilePath)
+		_ = os.RemoveAll(filepath.Join(h.Storage.Root, "previews", "slots", tpl.ID))
+	}
+	for _, item := range imageOverrides {
+		_ = h.Storage.Delete(item.FilePath)
+		_ = h.Storage.Delete(item.SourcePath)
+	}
+	for _, asset := range assets {
+		content := strings.TrimSpace(asset.Content)
+		if strings.HasPrefix(content, "ai/") || strings.HasPrefix(content, "images/") {
+			_ = h.Storage.Delete(content)
+		}
+	}
+	_ = os.RemoveAll(filepath.Join(h.Storage.Root, "templates", project.ID))
+	_ = os.RemoveAll(filepath.Join(h.Storage.Root, "exports", project.ID))
+	if matches, err := filepath.Glob(filepath.Join(h.Storage.Root, "previews", project.ID+"-*")); err == nil {
+		for _, match := range matches {
+			_ = os.RemoveAll(match)
+		}
+	}
+
+	writeJSON(w, http.StatusOK, map[string]interface{}{"status": "deleted", "project_id": project.ID})
 }

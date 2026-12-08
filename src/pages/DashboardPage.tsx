@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, Check, ChevronDown, Clock3, FilePlus2, LoaderCircle, MoreHorizontal, Plus, Search, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, Clock3, FilePlus2, LoaderCircle, MoreHorizontal, Plus, Search, Trash2, X } from 'lucide-react'
 import ProjectCover from '../components/ProjectCover'
 import type { Project } from '../types'
 import { errorMessage, progressForProject, relativeTime } from '../lib/format'
@@ -8,17 +8,20 @@ type DashboardPageProps = {
   projects: Project[]
   onCreateProject: (input: { title: string; description: string; category: string }) => Promise<Project>
   onOpenProject: (project: Project) => void
+  onDeleteProject: (project: Project) => Promise<void>
 }
 
 const categoryOptions = ['Laporan tahunan', 'Buletin', 'Jurnal riset', 'Publikasi instansi', 'Lainnya']
 
-export default function DashboardPage({ projects, onCreateProject, onOpenProject }: DashboardPageProps) {
+export default function DashboardPage({ projects, onCreateProject, onOpenProject, onDeleteProject }: DashboardPageProps) {
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('Semua kategori')
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<Project | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   const filteredProjects = projects.filter((project) => {
     const matchesQuery = project.title.toLowerCase().includes(query.toLowerCase())
@@ -48,6 +51,22 @@ export default function DashboardPage({ projects, onCreateProject, onOpenProject
       setError(errorMessage(err))
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget || deleting) return
+    setDeleting(true)
+    setError('')
+    try {
+      await onDeleteProject(deleteTarget)
+      setNotice(`“${deleteTarget.title}” berhasil dihapus.`)
+      setDeleteTarget(null)
+      window.setTimeout(() => setNotice(''), 3500)
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -81,7 +100,7 @@ export default function DashboardPage({ projects, onCreateProject, onOpenProject
                 <span className="cover-open"><ArrowRight size={15} /></span>
               </button>
               <div className="project-card-body">
-                <div className="project-card-meta"><span>{project.category}</span><button aria-label="Opsi publikasi"><MoreHorizontal size={17} /></button></div>
+                <div className="project-card-meta"><span>{project.category}</span><div className="project-card-actions"><button className="project-delete-button" onClick={() => { setError(''); setDeleteTarget(project) }} aria-label={`Hapus ${project.title}`} title="Hapus publikasi"><Trash2 size={14} /></button><button aria-label="Opsi publikasi"><MoreHorizontal size={17} /></button></div></div>
                 <button className="project-title-button" onClick={() => onOpenProject(project)}>{project.title}</button>
                 <div className="project-card-sub"><span><Clock3 size={11} /> {relativeTime(project.updated_at)}</span><span>{project.template_count} template · {project.table_count} tabel</span></div>
                 <div className="progress-track"><i style={{ width: `${progressForProject(project)}%` }} /></div>
@@ -106,6 +125,16 @@ export default function DashboardPage({ projects, onCreateProject, onOpenProject
             {error && <div className="auth-notice" role="alert">{error}</div>}
             <div className="modal-footer"><button type="button" className="btn-secondary" onClick={() => setIsCreateOpen(false)}>Batal</button><button type="submit" className="btn-primary" disabled={saving}>{saving ? <><LoaderCircle size={14} className="spin" /> Menyimpan…</> : <><FilePlus2 size={14} /> Buat publikasi</>}</button></div>
           </form>
+        </section>
+      </div>}
+
+      {deleteTarget && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !deleting) setDeleteTarget(null) }}>
+        <section className="modal-card confirm-delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-project-title">
+          <div className="modal-header"><div><span className="eyebrow">HAPUS PUBLIKASI</span><h2 className="modal-title" id="delete-project-title">Hapus “{deleteTarget.title}”?</h2><p className="modal-copy">Semua template, tabel, gambar, dan hasil ekspor publikasi ini akan dihapus permanen.</p></div><button className="modal-close" onClick={() => setDeleteTarget(null)} disabled={deleting} aria-label="Tutup"><X size={16} /></button></div>
+          <div className="modal-body">
+            {error && <div className="auth-notice" role="alert">{error}</div>}
+            <div className="modal-footer"><button className="btn-secondary" onClick={() => setDeleteTarget(null)} disabled={deleting}>Batal</button><button className="btn-primary danger-button" onClick={() => void confirmDelete()} disabled={deleting}>{deleting ? <><LoaderCircle size={14} className="spin" /> Menghapus…</> : <><Trash2 size={13} /> Hapus publikasi</>}</button></div>
+          </div>
         </section>
       </div>}
     </div>

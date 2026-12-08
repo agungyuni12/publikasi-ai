@@ -120,6 +120,7 @@ export const api = {
   createProject: (data: { title: string; description: string; category: string }) =>
     request<Project>('/api/projects', { method: 'POST', body: data }),
   getProject: (projectId: string) => request<Project>(`/api/projects/${projectId}`),
+  deleteProject: (projectId: string) => request<{ status: string; project_id: string }>(`/api/projects/${projectId}`, { method: 'DELETE' }),
 
   listTemplates: (projectId: string) =>
     request<{ templates: Template[] }>(`/api/projects/${projectId}/templates`).then((data) => data.templates),

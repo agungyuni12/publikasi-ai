@@ -3,6 +3,7 @@ package service
 import (
 	"bytes"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/xuri/excelize/v2"
@@ -14,6 +15,31 @@ import (
 // table they came from. It lets a multi-sheet upload update the right tables
 // even when Excel renames a sheet.
 const TemplateMetaSheet = "__meta"
+
+var tableSheetLabelRe = regexp.MustCompile(`(?i)tabel\s+([0-9][0-9A-Za-z._-]*)`)
+
+// tableSheetLabel keeps only the table number so a sheet is named "Tabel 2"
+// instead of the full publication title.
+func TableSheetLabel(title string) string { return tableSheetLabel(title) }
+
+func tableSheetLabel(title string) string {
+	matches := tableSheetLabelRe.FindAllStringSubmatch(title, -1)
+	if len(matches) > 0 {
+		number := strings.TrimRight(matches[len(matches)-1][1], "._-")
+		if number != "" {
+			return "Tabel " + number
+		}
+	}
+	parts := strings.FieldsFunc(title, func(r rune) bool {
+		return r == '·' || r == '�' || r == '|' || r == ':' || r == '/'
+	})
+	if len(parts) > 0 {
+		if candidate := strings.TrimSpace(parts[len(parts)-1]); candidate != "" {
+			return candidate
+		}
+	}
+	return strings.TrimSpace(title)
+}
 
 type WorkbookTable struct {
 	TableID string
@@ -40,7 +66,7 @@ func BuildTableWorkbook(tables []WorkbookTable) ([]byte, error) {
 	}
 
 	for index, table := range tables {
-		name := uniqueSheetName(table.Title, index, used)
+		name := uniqueSheetName(tableSheetLabel(table.Title), index, used)
 		if index == 0 {
 			if err := f.SetSheetName(defaultSheet, name); err != nil {
 				return nil, err

@@ -39,7 +39,7 @@ func New(cfg config.Config, db *sql.DB, sm *scs.SessionManager, storage *service
 	previewRenderer := service.NewPreviewRenderer(storage, cfg.PublicBaseURL, cfg.PreviewLinksDirs)
 
 	authH := &handler.AuthHandler{Users: users, Sessions: sm}
-	projectH := &handler.ProjectHandler{Projects: projects}
+	projectH := &handler.ProjectHandler{Projects: projects, Templates: templates, Assets: assets, Images: imageRepo, Storage: storage}
 	templateH := &handler.TemplateHandler{Projects: projects, Templates: templates, Storage: storage, BaseURL: cfg.PublicBaseURL}
 	tableH := &handler.TableHandler{Projects: projects, Templates: templates, Tables: tables, Storage: storage}
 	aiH := &handler.AIHandler{Projects: projects, Tables: tables, Assets: assets, Images: images, Texts: texts, Storage: storage, BaseURL: cfg.PublicBaseURL}
@@ -64,6 +64,7 @@ func New(cfg config.Config, db *sql.DB, sm *scs.SessionManager, storage *service
 	mux.Handle("POST /api/projects", auth(http.HandlerFunc(projectH.Create)))
 	mux.Handle("GET /api/projects", auth(http.HandlerFunc(projectH.List)))
 	mux.Handle("GET /api/projects/{id}", auth(http.HandlerFunc(projectH.Get)))
+	mux.Handle("DELETE /api/projects/{id}", auth(http.HandlerFunc(projectH.Delete)))
 	mux.Handle("GET /api/projects/{id}/cover", auth(http.HandlerFunc(coverH.Serve)))
 
 	mux.Handle("GET /api/projects/{id}/templates", auth(http.HandlerFunc(templateH.List)))

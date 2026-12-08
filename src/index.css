@@ -1519,3 +1519,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .image-replace-current { display: flex; align-items: center; gap: 8px; padding: 6px; border: 1px solid #e3eddd; border-radius: 8px; background: #f4f8f1; }
 .image-replace-current .field-label { margin: 0; color: #6f8a5f; }
 .image-replace-current img { width: 52px; height: 52px; border: 1px solid #dfe9db; border-radius: 6px; object-fit: cover; }
+
+/* ---------- Hapus publikasi ---------- */
+.project-card-actions { display: flex; align-items: center; gap: 2px; }
+.project-card-actions .project-delete-button { color: #b19f8f; }
+.project-card-actions .project-delete-button:hover { background: #f9eae4; color: #bd654d; }

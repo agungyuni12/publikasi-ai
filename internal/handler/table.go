@@ -503,7 +503,7 @@ func (h *TableHandler) DownloadTemplate(w http.ResponseWriter, r *http.Request) 
 		internalError(w)
 		return
 	}
-	writeWorkbook(w, data, table.Title+".xlsx")
+	writeWorkbook(w, data, project.Title+" - "+service.TableSheetLabel(table.Title)+".xlsx")
 }
 
 // DownloadTemplates implements GET /api/projects/{id}/tables/template?ids=...
@@ -560,9 +560,9 @@ func (h *TableHandler) DownloadTemplates(w http.ResponseWriter, r *http.Request)
 		internalError(w)
 		return
 	}
-	name := "template-tabel.xlsx"
+	name := project.Title + " - Template Tabel.xlsx"
 	if len(workbook) == 1 {
-		name = workbook[0].Title + ".xlsx"
+		name = project.Title + " - " + service.TableSheetLabel(workbook[0].Title) + ".xlsx"
 	}
 	writeWorkbook(w, data, name)
 }
