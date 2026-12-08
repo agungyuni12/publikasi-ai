@@ -1657,48 +1657,35 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* ---------- Loader sinematik yang understated ---------- */
-.boot-screen { position: relative; display: block; min-height: 100vh; min-height: 100svh; overflow: hidden; isolation: isolate; padding: 0; background: linear-gradient(125deg, #171513 0%, #211915 48%, #181714 100%); color: #fff8f0; }
-.boot-screen::before { position: absolute; z-index: -1; inset: -20%; background: radial-gradient(ellipse at 72% 25%, #bd70442e, transparent 31%), radial-gradient(ellipse at 35% 72%, #79836a21, transparent 34%), radial-gradient(ellipse at 8% 18%, #d08b5720, transparent 26%), linear-gradient(130deg, #241a15, #171513 48%, #201a17); background-size: 145% 145%, 135% 135%, 155% 155%, 100% 100%; content: ''; animation: boot-backdrop-drift 24s ease-in-out infinite alternate; }
-.boot-screen::after { position: absolute; z-index: 0; inset: 0; background: radial-gradient(ellipse at 58% 42%, transparent 28%, #110f0ec2 100%), linear-gradient(120deg, #fff4e604 1px, transparent 1px); background-size: auto, 84px 84px; content: ''; opacity: .68; pointer-events: none; }
-.boot-scene { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
-.boot-light { position: absolute; display: block; width: clamp(380px, 58vw, 820px); aspect-ratio: 1; border-radius: 50%; filter: blur(12px); }
-.boot-light-one { top: -34%; left: 23%; background: radial-gradient(circle, #d7814c32, #bc70401c 40%, transparent 70%); animation: boot-light-drift-one 22s ease-in-out infinite alternate; }
-.boot-light-two { right: -21%; bottom: -53%; width: clamp(480px, 67vw, 940px); background: radial-gradient(circle, #b5906330, #9d77411a 42%, transparent 71%); animation: boot-light-drift-two 27s ease-in-out infinite alternate; }
-.boot-sweep { position: absolute; top: -40%; left: -35%; width: 26%; height: 180%; background: linear-gradient(90deg, transparent, #ffe5c008 34%, #ffe5c016 50%, #ffe5c008 66%, transparent); transform: rotate(18deg); animation: boot-sweep 18s ease-in-out infinite; }
-.boot-brand { position: absolute; z-index: 2; top: 32px; left: clamp(24px, 5vw, 70px); display: flex; align-items: center; gap: 10px; color: #f8eadd; font-size: 10px; font-weight: 800; letter-spacing: 1.35px; }
-.boot-brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #f1c39b40; border-radius: 11px; background: linear-gradient(145deg, #dd8a58, #b75a39); box-shadow: 0 6px 22px #d9774524; color: white; font-family: Georgia, serif; font-size: 17px; letter-spacing: -1px; }
-.boot-brand small { display: block; margin-top: 4px; color: #bda38e; font-size: 8px; letter-spacing: 1.8px; }
-.boot-content { position: absolute; z-index: 2; bottom: clamp(68px, 12vh, 126px); left: clamp(24px, 8vw, 116px); width: min(500px, calc(100vw - 48px)); text-align: left; animation: boot-content-arrive .65s cubic-bezier(.2,.8,.2,1) both; }
-.boot-eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 17px; color: #d9ad88; font-size: 9px; font-weight: 750; letter-spacing: 2px; }
-.boot-eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: #a8b28e; box-shadow: 0 0 0 4px #a8b28e1e; }
-.boot-eyebrow span { color: #8d7868; }
-.boot-content h1 { margin: 0; color: #fff8f0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(34px, 4.4vw, 49px); font-weight: 400; letter-spacing: -1.25px; line-height: 1.1; }
-.boot-content h1 em { color: #e4aa7e; font-weight: 400; }
-.boot-copy { margin: 13px 0 0; color: #c2b1a3; font-size: 13px; letter-spacing: .1px; }
-.boot-progress { position: relative; width: min(100%, 280px); height: 2px; overflow: hidden; margin: 23px 0 0; border-radius: 9px; background: #fff4e21c; }
-.boot-progress span { position: absolute; top: 0; left: -34%; width: 32%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, transparent, #d88a5c 35%, #ffe0bb 55%, #d88a5c 75%, transparent); box-shadow: 0 0 12px 2px #e8925f65; animation: boot-progress-sweep 1.8s cubic-bezier(.65,0,.35,1) infinite; }
-.boot-status { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #a89484; font-size: 9px; font-weight: 700; letter-spacing: 1.3px; }
-.boot-status i { width: 5px; height: 5px; border-radius: 50%; background: #b9c597; box-shadow: 0 0 0 0 #c3d09d72; animation: boot-status-pulse 1.8s ease-out infinite; }
-.boot-tagline { position: absolute; z-index: 2; right: clamp(24px, 5vw, 70px); bottom: 31px; left: auto; color: #9e8a7a7a; text-align: right; font-size: 8px; font-weight: 700; letter-spacing: 1.7px; }
-.boot-tagline span { display: inline-block; width: 22px; height: 1px; margin: 0 8px 3px 0; background: #d59a6d70; }
-.boot-tagline i { padding: 0 5px; color: #cf9a72; font-style: normal; }
+/* ---------- Ambient motion pada halaman + overlay loading ---------- */
+.app-shell { position: relative; isolation: isolate; }
+.app-shell::before, .auth-screen::before { position: fixed; z-index: 0; inset: -12%; background: radial-gradient(ellipse at 18% 22%, #e8b58c36, transparent 34%), radial-gradient(ellipse at 78% 64%, #b1bd9828, transparent 36%), radial-gradient(ellipse at 54% 96%, #db9a7224, transparent 33%), linear-gradient(135deg, #fffaf4, #fff8f0 48%, #fbf5ed); background-size: 140% 140%, 145% 145%, 135% 135%, 100% 100%; content: ''; animation: page-ambient-flow 32s ease-in-out infinite alternate; pointer-events: none; }
+.app-shell::after { position: fixed; z-index: 0; top: -42%; left: -26%; width: 20%; height: 184%; background: linear-gradient(90deg, transparent, #fffdf85c 45%, #e6bd9d1c 53%, transparent); content: ''; transform: rotate(17deg); animation: page-light-traverse 30s ease-in-out infinite; pointer-events: none; }
+.app-shell > .sidebar { z-index: 1; }
+.app-shell > .main-content { position: relative; z-index: 1; }
+.auth-screen { position: relative; isolation: isolate; }
+.auth-screen::before { content: ''; }
+.auth-screen > * { position: relative; z-index: 1; }
+.app-stage { position: relative; min-height: 100vh; min-height: 100svh; background: var(--cream); }
+.boot-underlay, .app-content { min-height: 100vh; min-height: 100svh; transition: opacity .38s ease, filter .38s ease; }
+.boot-underlay { opacity: .78; filter: saturate(.86) brightness(.88); pointer-events: none; }
+.app-content { opacity: 1; filter: none; }
+.boot-screen { position: fixed; z-index: 100; inset: 0; display: flex; align-items: flex-end; justify-content: flex-start; padding: clamp(18px, 4vw, 34px); background: #2a211c2b; color: var(--ink); backdrop-filter: blur(1.5px) saturate(.86); -webkit-backdrop-filter: blur(1.5px) saturate(.86); }
+.boot-loader-card { display: grid; width: min(340px, 100%); grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 3px 11px; padding: 12px 14px 10px; border: 1px solid #fffdf9c9; border-radius: 13px; background: #fffaf4e8; box-shadow: 0 12px 36px #46301d26; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: boot-card-in .28s ease-out both; }
+.boot-spinner { width: 20px; height: 20px; grid-row: span 2; border: 2px solid #d9774530; border-top-color: #d97745; border-radius: 50%; animation: spin 1s linear infinite; }
+.boot-label { display: grid; gap: 3px; }
+.boot-label strong { color: #49372b; font-size: 12px; font-weight: 750; }
+.boot-label small { color: #917f70; font-size: 10px; }
+.boot-progress { position: relative; width: 100%; height: 2px; grid-column: 1 / -1; overflow: hidden; margin: 7px 0 0; border-radius: 9px; background: #e8d9ca; }
+.boot-progress i { position: absolute; top: 0; left: -30%; width: 28%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, transparent, #e49a6c, #c96e43, transparent); animation: boot-progress-sweep 1.7s ease-in-out infinite; }
 
-@keyframes boot-backdrop-drift { from { transform: scale(1) translate3d(-1%, 0, 0); background-position: 0 30%, 100% 65%, 10% 10%, 0 0; } to { transform: scale(1.08) translate3d(1%, -1%, 0); background-position: 100% 70%, 0 20%, 90% 80%, 0 0; } }
-@keyframes boot-light-drift-one { from { transform: translate3d(-4%, 0, 0) scale(.94); opacity: .58; } to { transform: translate3d(13%, 9%, 0) scale(1.08); opacity: .94; } }
-@keyframes boot-light-drift-two { from { transform: translate3d(7%, 4%, 0) scale(1); opacity: .52; } to { transform: translate3d(-11%, -12%, 0) scale(1.12); opacity: .88; } }
-@keyframes boot-content-arrive { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes boot-progress-sweep { to { transform: translateX(430%); } }
-@keyframes boot-status-pulse { 0% { box-shadow: 0 0 0 0 #c3d09d72; } 70%, 100% { box-shadow: 0 0 0 7px #c3d09d00; } }
-@keyframes boot-sweep { 0%, 17% { left: -35%; opacity: 0; } 31% { opacity: .72; } 69%, 100% { left: 125%; opacity: 0; } }
+@keyframes page-ambient-flow { from { transform: scale(1) translate3d(-.5%, 0, 0); background-position: 0 25%, 100% 75%, 10% 80%, 0 0; } to { transform: scale(1.06) translate3d(.7%, -1%, 0); background-position: 100% 72%, 0 18%, 90% 10%, 0 0; } }
+@keyframes page-light-traverse { 0%, 16% { left: -26%; opacity: 0; } 30% { opacity: .42; } 65%, 100% { left: 125%; opacity: 0; } }
+@keyframes boot-card-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes boot-progress-sweep { to { transform: translateX(480%); } }
 
 @media (max-width: 640px) {
-  .boot-brand { top: 22px; left: 21px; }
-  .boot-content { bottom: 91px; left: 24px; width: calc(100vw - 48px); }
-  .boot-content h1 { font-size: clamp(33px, 8.5vw, 43px); }
-  .boot-eyebrow { gap: 7px; font-size: 8px; letter-spacing: 1.45px; }
-  .boot-copy { max-width: 310px; font-size: 12px; line-height: 1.6; }
-  .boot-progress { margin-top: 20px; }
-  .boot-tagline { right: 22px; bottom: 24px; font-size: 7px; letter-spacing: 1.3px; }
-  .boot-tagline span { width: 15px; margin-right: 5px; }
+  .app-shell > .sidebar { z-index: 30; }
+  .boot-screen { padding: 18px; }
+  .boot-loader-card { width: min(340px, 100%); }
 }

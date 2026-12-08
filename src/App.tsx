@@ -178,43 +178,35 @@ export default function App() {
     return project
   }
 
-  if (booting) {
-    return (
-      <main className="boot-screen" role="status" aria-live="polite" aria-label="Menyiapkan ruang kerja">
-        <div className="boot-scene" aria-hidden="true">
-          <span className="boot-light boot-light-one" />
-          <span className="boot-light boot-light-two" />
-          <span className="boot-sweep" />
-        </div>
-        <div className="boot-brand"><span className="boot-brand-mark">P.</span><span>RUANG PUBLIKASI<small>STUDIO • AI</small></span></div>
-        <section className="boot-content">
-          <p className="boot-eyebrow"><i /> RUANG PUBLIKASI <span>•</span> STUDIO AI</p>
-          <h1>Ruang kerja Anda<br /><em>sedang disiapkan.</em></h1>
-          <p className="boot-copy">Menghubungkan sesi, publikasi, dan aset Anda.</p>
-          <div className="boot-progress" aria-hidden="true"><span /></div>
-          <div className="boot-status"><i /> MENGHUBUNGKAN KE SERVER</div>
-        </section>
-        <div className="boot-tagline" aria-hidden="true"><span /> WORKSPACE INITIALIZING <i /> 01</div>
-      </main>
-    )
-  }
-
-  if (!session) {
-    return <LoginPage onAuthenticated={(user) => { setSession(user); void loadProjects() }} />
-  }
-
   const activeProject = projects.find((project) => project.id === activeProjectId) ?? projects[0] ?? null
 
   return (
-    <Workspace
-      user={session}
-      projects={projects}
-      activeProject={activeProject}
-      projectError={projectError}
-      onLogout={() => void handleLogout()}
-      onRefreshProjects={(preferredId) => void loadProjects(preferredId)}
-      onCreateProject={handleCreateProject}
-      onDeleteProject={handleDeleteProject}
-    />
+    <div className="app-stage">
+      <div className={booting ? 'boot-underlay' : 'app-content'} aria-hidden={booting ? 'true' : undefined}>
+        {session ? (
+          <Workspace
+            user={session}
+            projects={projects}
+            activeProject={activeProject}
+            projectError={projectError}
+            onLogout={() => void handleLogout()}
+            onRefreshProjects={(preferredId) => void loadProjects(preferredId)}
+            onCreateProject={handleCreateProject}
+            onDeleteProject={handleDeleteProject}
+          />
+        ) : (
+          <LoginPage onAuthenticated={(user) => { setSession(user); void loadProjects() }} />
+        )}
+      </div>
+      {booting && (
+        <main className="boot-screen" role="status" aria-live="polite" aria-label="Menyiapkan ruang kerja">
+          <div className="boot-loader-card">
+            <span className="boot-spinner" aria-hidden="true" />
+            <span className="boot-label"><strong>Memuat ruang kerja</strong><small>Memeriksa sesi dan publikasi…</small></span>
+            <span className="boot-progress" aria-hidden="true"><i /></span>
+          </div>
+        </main>
+      )}
+    </div>
   )
 }
