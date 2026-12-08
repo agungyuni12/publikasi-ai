@@ -184,20 +184,17 @@ export default function App() {
         <div className="boot-scene" aria-hidden="true">
           <span className="boot-light boot-light-one" />
           <span className="boot-light boot-light-two" />
-          <span className="boot-orbit boot-orbit-one"><i /></span>
-          <span className="boot-orbit boot-orbit-two"><i /></span>
           <span className="boot-sweep" />
         </div>
         <div className="boot-brand"><span className="boot-brand-mark">P.</span><span>RUANG PUBLIKASI<small>STUDIO • AI</small></span></div>
         <section className="boot-content">
-          <div className="boot-core" aria-hidden="true"><span className="boot-core-ring" /><span className="boot-core-glow"><Sparkles size={25} strokeWidth={1.4} /></span></div>
-          <p className="boot-eyebrow">MENYIAPKAN WORKSPACE</p>
-          <h1>Ruang ide Anda<br /><em>segera terbuka.</em></h1>
-          <p className="boot-copy">Menghubungkan sesi dan publikasi Anda.</p>
+          <p className="boot-eyebrow"><i /> RUANG PUBLIKASI <span>•</span> STUDIO AI</p>
+          <h1>Ruang kerja Anda<br /><em>sedang disiapkan.</em></h1>
+          <p className="boot-copy">Menghubungkan sesi, publikasi, dan aset Anda.</p>
           <div className="boot-progress" aria-hidden="true"><span /></div>
           <div className="boot-status"><i /> MENGHUBUNGKAN KE SERVER</div>
         </section>
-        <div className="boot-tagline" aria-hidden="true">DARI IDE MENJADI CERITA YANG BERARTI</div>
+        <div className="boot-tagline" aria-hidden="true"><span /> WORKSPACE INITIALIZING <i /> 01</div>
       </main>
     )
   }
