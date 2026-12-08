@@ -24,6 +24,8 @@ const navigation: { id: View; label: string; icon: LucideIcon }[] = [
   { id: 'preview', label: 'Pratinjau', icon: Sparkles },
 ]
 
+const MIN_BOOT_SCREEN_MS = 1200
+
 type WorkspaceProps = {
   user: User
   projects: Project[]
@@ -127,6 +129,8 @@ export default function App() {
 
   useEffect(() => {
     let alive = true
+    let bootTimer: number | undefined
+    const bootStartedAt = performance.now()
     ;(async () => {
       try {
         const user = await api.me()
@@ -136,11 +140,14 @@ export default function App() {
       } catch {
         // Anonymous visitor: stay on the login screen.
       } finally {
-        if (alive) setBooting(false)
+        const remaining = Math.max(0, MIN_BOOT_SCREEN_MS - (performance.now() - bootStartedAt))
+        if (alive && remaining === 0) setBooting(false)
+        else if (alive) bootTimer = window.setTimeout(() => setBooting(false), remaining)
       }
     })()
     return () => {
       alive = false
+      if (bootTimer !== undefined) window.clearTimeout(bootTimer)
     }
   }, [loadProjects])
 
